@@ -1,0 +1,172 @@
+/* Ghi đè độ rộng: chỉ áp khi đã chọn mốc. Lấy max với giá trị gốc để không bao giờ làm hẹp đi. */
+html[data-mcw-on] [data-mcw] {
+  max-width: max(var(--mcw-w), var(--mcw-orig)) !important;
+}
+
+/* Giao diện mới: hàng tin nhắn và lề ô nhập đều tính từ biến này (mặc định 48rem).
+   Đặt cho mọi thẻ để thắng cả khi Claude khai báo lại biến ở thẻ cha. */
+html[data-mcw-on] * {
+  --transcript-width: var(--mcw-w) !important;
+}
+
+/* Nút nổi */
+#mcw-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 120px;
+  z-index: 2147483000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font: 500 12px/1 system-ui, sans-serif;
+}
+
+#mcw-toggle {
+  display: block;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(30, 30, 30, 0.75);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
+
+#mcw-fab:hover :is(#mcw-toggle, #mcw-usage) {
+  opacity: 1;
+}
+
+/* Khối usage dưới nút: cột tên | cột % */
+#mcw-usage {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(30, 30, 30, 0.75);
+  color: #fff;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
+
+#mcw-usage[hidden] {
+  display: none;
+}
+
+#mcw-usage span:nth-child(even) {
+  text-align: right;
+}
+
+#mcw-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  display: flex;
+  flex-direction: column;
+  min-width: 96px;
+  padding: 4px;
+  border-radius: 8px;
+  background: rgba(30, 30, 30, 0.92);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+#mcw-menu[hidden] {
+  display: none;
+}
+
+#mcw-menu button {
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#mcw-menu button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+#mcw-menu button.mcw-sep {
+  margin-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 0 0 5px 5px;
+}
+
+#mcw-menu button.mcw-active {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Độ dài hội thoại, nằm dưới khối usage (length.js) */
+#mcw-len {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(30, 30, 30, 0.75);
+  color: #fff;
+  font-size: 11px;
+  white-space: nowrap;
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
+
+#mcw-fab:hover #mcw-len,
+#mcw-len.mcw-warn,
+#mcw-len.mcw-high {
+  opacity: 1;
+}
+
+#mcw-len.mcw-warn {
+  color: #f5c542;
+}
+
+#mcw-len.mcw-high {
+  color: #ff6b6b;
+}
+
+/* Thu gọn (fold.js). Kích thước ::after phải khớp BAR_H và PILL_W trong fold.js. */
+html[data-mcw-fold-on] [data-mcw-fold] {
+  position: relative;
+}
+
+html[data-mcw-fold-on] [data-mcw-fold='shut'] {
+  max-height: 160px !important;
+  overflow: hidden !important;
+}
+
+html[data-mcw-fold-on] [data-mcw-fold]::after {
+  content: '▴ Thu gọn';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 96px;
+  height: 28px;
+  background: rgba(30, 30, 30, 0.85);
+  color: #fff;
+  font: 500 12px/28px system-ui, sans-serif;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+html[data-mcw-fold-on] [data-mcw-fold]:hover::after {
+  opacity: 1;
+}
+
+html[data-mcw-fold-on] [data-mcw-fold='shut']::after {
+  content: '▾ Mở rộng';
+  left: 0;
+  width: auto;
+  opacity: 1;
+}
