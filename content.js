@@ -1,7 +1,7 @@
 // Mở rộng cột nội dung giữa của claude.ai theo mốc chọn từ nút nổi.
 
 // Các mốc. null = độ rộng mặc định của Claude (tắt), 'full' = hết chiều ngang.
-const WIDTHS = [null, 1024, 1280, 1440, 1600, 'full'];
+const WIDTHS = [null, 896, 1024, 1280, 'full'];
 const KEY = 'mcwWidth';
 
 // Tin nhắn và ô nhập. Từ đây đi ngược lên cha để tìm các thẻ đang giới hạn max-width.
@@ -85,6 +85,9 @@ function setShowUsage(v) {
 }
 
 const LABELS = { session: 'Phiên', weekly_all: 'Tuần' };
+// Ngưỡng % để đổi màu một dòng usage: vàng, đỏ.
+const USAGE_WARN = 70;
+const USAGE_HIGH = 90;
 
 // Thời gian còn lại tới lúc reset: 2g14, 45p.
 function left(iso) {
@@ -105,7 +108,9 @@ async function loadUsage() {
         const val = document.createElement('span');
         name.textContent = LABELS[l.kind] ?? l.scope?.model?.display_name ?? l.scope_key;
         val.textContent = `${l.percent}%`;
-        if (l.kind === 'session' && l.percent > 80 && l.resets_at) val.textContent += ` · ${left(l.resets_at)}`;
+        if (l.kind === 'session' && l.percent >= USAGE_WARN && l.resets_at) val.textContent += ` · ${left(l.resets_at)}`;
+        name.className = val.className =
+          l.percent >= USAGE_HIGH ? 'mcw-high' : l.percent >= USAGE_WARN ? 'mcw-warn' : '';
         return [name, val];
       })
     );
@@ -128,7 +133,7 @@ document.addEventListener(
   true
 );
 
-// Mục bật/tắt trong menu, cho các file tính năng (fold.js, length.js) đăng ký. Mặc định bật.
+// Mục bật/tắt trong menu, cho các file tính năng (length.js) đăng ký. Mặc định bật.
 function mcwToggle(key, text, apply) {
   let on = true;
   const b = document.createElement('button');

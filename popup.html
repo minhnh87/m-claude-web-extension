@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8" />
+<title>Claude Wide</title>
+<style>
+  /* Nền và chữ theo giao diện của Chrome, sáng/tối theo hệ thống; màu nhấn lấy từ icon. */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#fff, #202124);
+    --ink: light-dark(#202124, #e8eaed);
+    --muted: light-dark(#5f6368, #9aa0a6);
+    --soft: light-dark(#f1f3f4, #303134);
+    --line: #80868b;
+    --accent: #d97757;
+    --btn: #b4532f; /* màu icon làm đậm, để chữ trắng đủ tương phản */
+    --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+
+  body {
+    box-sizing: border-box;
+    width: 320px;
+    margin: 0;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 13px/1.4 system-ui, sans-serif;
+  }
+
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  label {
+    display: block;
+    font-weight: 500;
+  }
+
+  /* Dòng key đã lưu: chữ | key cắt giữa | nút xoá ở mép phải */
+  .saved {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 22px;
+    margin: 4px 0 8px;
+    color: var(--muted);
+  }
+
+  #state {
+    flex: 1;
+  }
+
+  #cut {
+    margin-left: 4px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--soft);
+    color: var(--ink);
+    font: 12px var(--mono);
+  }
+
+  #del {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  #del:hover {
+    color: var(--ink);
+  }
+
+  .row {
+    display: flex;
+    gap: 8px;
+  }
+
+  #key {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 9px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    color: inherit;
+    font: 12px var(--mono);
+  }
+
+  #key::placeholder {
+    color: var(--muted);
+    font-family: system-ui, sans-serif;
+  }
+
+  #save {
+    min-width: 68px; /* đủ cho "Đã lưu", để ô nhập không co giãn khi đổi chữ */
+    padding: 0 12px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--btn);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  #save:disabled {
+    background: var(--soft);
+    color: var(--muted);
+    cursor: default;
+  }
+
+  #key:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .note {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+</style>
+<h1><img src="icons/icon48.png" alt="" width="20" height="20" />Claude Wide</h1>
+<form id="form">
+  <label for="key">API key của m-workplace (glukus)</label>
+  <p class="saved">
+    <span id="state" role="status"><span id="stateText"></span><code id="cut" hidden></code></span>
+    <button type="button" id="del" hidden>Xoá key</button>
+  </p>
+  <div class="row">
+    <input id="key" type="text" autocomplete="off" spellcheck="false" autofocus />
+    <button id="save" disabled>Lưu</button>
+  </div>
+  <p class="note">Dùng để lưu TODO lên m-workplace. Key chỉ nằm trong trình duyệt trên máy này, không đồng bộ.</p>
+</form>
+<script src="popup.js"></script>
